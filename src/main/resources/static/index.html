@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IN-GRES | India Groundwater Resource Estimation System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Rajdhani:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="data.js"></script>
+    <style>
+        :root {
+            --navy: #0a1628;
+            --navy-mid: #0f2040;
+            --navy-light: #162d55;
+            --teal: #00b4a6;
+            --teal-bright: #00d4c4;
+            --teal-dim: #007a70;
+            --amber: #f5a623;
+            --amber-dim: #b37519;
+            --red-alert: #e63946;
+            --green-safe: #2ecc71;
+            --yellow-semi: #f1c40f;
+            --text-primary: #e8f0fe;
+            --text-secondary: #8da4cc;
+            --text-dim: #4a6490;
+            --border: #1e3a6e;
+            --card-bg: rgba(15, 32, 64, 0.85);
+            --glass: rgba(0, 180, 166, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--navy);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .gov-bar {
+            background: #1a1a2e;
+            border-bottom: 1px solid #2a2a4a;
+            padding: 6px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        .gov-bar-text strong {
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .gov-links {
+            margin-left: auto;
+            display: flex;
+            gap: 16px;
+        }
+
+        .gov-links a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .gov-links a:hover {
+            color: var(--teal);
+        }
+
+        header {
+            background: linear-gradient(135deg, #051020, var(--navy-mid), #0a2040);
+            border-bottom: 2px solid var(--teal-dim);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .header-center {
+            display: flex;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .header-right {
+            display: flex;
+            justify-content: flex-end;
+            flex: 1;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(0, 180, 166, 0.4);
+            flex-shrink: 0;
+        }
+
+        .logo-text h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--teal-bright);
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        .logo-text p {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-divider {
+            width: 1px;
+            height: 40px;
+            background: var(--border);
+            margin: 0 8px;
+        }
+
+        .partner-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        nav a:hover {
+            background: var(--glass);
+            color: var(--teal);
+        }
+
+        nav a.active {
+            background: rgba(0, 180, 166, 0.15);
+            color: var(--teal-bright);
+        }
+
+        .ai-badge-nav {
+            background: linear-gradient(135deg, var(--teal), var(--teal-bright)) !important;
+            color: #000 !important;
+            font-weight: 700 !important;
+            border-radius: 20px !important;
+            box-shadow: 0 0 16px rgba(0, 180, 166, 0.4);
+        }
+
+        .filter-bar {
+            background: var(--navy-mid);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            color: var(--text-dim);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            background: var(--navy);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            min-width: 130px;
+        }
+
+        .filter-select:focus {
+            border-color: var(--teal);
+            outline: none;
+        }
+
+        .filter-sep {
+            width: 1px;
+            height: 24px;
+            background: var(--border);
+        }
+
+        .pill {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .pill.safe {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--green-safe);
+            border-color: rgba(46, 204, 113, 0.3);
+        }
+
+        .pill.semi {
+            background: rgba(241, 196, 15, 0.15);
+            color: var(--yellow-semi);
+            border-color: rgba(241, 196, 15, 0.3);
+        }
+
+        .pill.critical {
+            background: rgba(230, 57, 70, 0.15);
+            color: var(--red-alert);
+            border-color: rgba(230, 57, 70, 0.3);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr 280px;
+            height: calc(100vh - 72px - 37px);
+            overflow: hidden;
+        }
+
+        .left-panel {
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .left-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .left-panel::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .panel-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--teal);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 4px;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--teal-dim);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .stat-card-title {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card-badge {
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .stat-card-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .stat-card-unit {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        .stat-card-change {
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .change-up {
+            color: var(--green-safe);
+        }
+
+        .change-down {
+            color: var(--red-alert);
+        }
+
+        .progress-bar-wrap {
+            margin-top: 8px;
+        }
+
+        .progress-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+
+        .state-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .state-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .state-item:hover {
+            background: var(--glass);
+            border-color: var(--border);
+        }
+
+        .state-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .state-name {
+            font-size: 12px;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .state-val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .map-container {
+            position: relative;
+            background: #060f1f;
+            overflow: hidden;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-overlay-title {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 500;
+            background: rgba(10, 22, 40, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .map-overlay-title h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            color: var(--teal-bright);
+            font-weight: 700;
+        }
+
+        .map-overlay-title p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            z-index: 500;
+            background: rgba(10, 22, 40, 0.92);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .legend-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .map-data-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 500;
+            background: rgba(10, 22, 40, 0.92);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            backdrop-filter: blur(10px);
+            min-width: 160px;
+        }
+
+        .map-data-badge-title {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .map-data-badge-val {
+            font-family: 'Rajdhani', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--teal-bright);
+            margin: 2px 0;
+        }
+
+        .map-data-badge-sub {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .right-panel {
+            background: var(--card-bg);
+            border-left: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .right-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .right-panel::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .chart-mini {
+            height: 80px;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            padding: 0 2px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            border-radius: 3px 3px 0 0;
+            min-width: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .chart-labels {
+            display: flex;
+            gap: 3px;
+        }
+
+        .chart-label {
+            flex: 1;
+            text-align: center;
+            font-size: 9px;
+            color: var(--text-dim);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-key {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .info-val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .alert-item {
+            background: rgba(230, 57, 70, 0.08);
+            border: 1px solid rgba(230, 57, 70, 0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #ffaaaa;
+        }
+
+        .alert-item strong {
+            color: var(--red-alert);
+        }
+
+        .alert-item.warn {
+            background: rgba(241, 196, 15, 0.08);
+            border-color: rgba(241, 196, 15, 0.2);
+            color: #fff1aa;
+        }
+
+        .alert-item.warn strong {
+            color: var(--yellow-semi);
+        }
+
+        .ai-hero {
+            background: linear-gradient(135deg, rgba(0, 90, 80, 0.3), rgba(0, 50, 100, 0.4));
+            border: 1px solid rgba(0, 180, 166, 0.3);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-hero-icon {
+            font-size: 28px;
+        }
+
+        .ai-hero h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--teal-bright);
+            margin-bottom: 2px;
+        }
+
+        .ai-hero p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* CHATBOT */
+        .chatbot-trigger {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 2000;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 24px rgba(0, 180, 166, 0.6);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .chatbot-trigger:hover {
+            transform: scale(1.1);
+            animation: none;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-6px)
+            }
+        }
+
+        .chatbot-bubble {
+            position: fixed;
+            bottom: 104px;
+            right: 28px;
+            z-index: 1999;
+            background: var(--navy-mid);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 20px 20px 4px 20px;
+            border: 1px solid var(--teal-dim);
+            white-space: nowrap;
+            box-shadow: var(--shadow);
+            transition: opacity 0.5s;
+        }
+
+        .chatbot-panel {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 2000;
+            width: 400px;
+            height: 600px;
+            background: var(--navy);
+            border: 1px solid var(--teal-dim);
+            border-radius: 18px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 16px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 180, 166, 0.15);
+            overflow: hidden;
+        }
+
+        .chatbot-panel.open {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #0a1e3d, #0f2a4a);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .chatbot-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .chatbot-header-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--teal-bright);
+        }
+
+        .chatbot-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green-safe);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.3
+            }
+        }
+
+        .chatbot-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .chatbot-close:hover {
+            color: var(--text-primary);
+        }
+
+        .chatbot-quick-topics {
+            padding: 10px 14px 8px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .quick-topics-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 7px;
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .quick-chip {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            padding: 4px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-chip:hover {
+            background: rgba(0, 180, 166, 0.12);
+            border-color: var(--teal-dim);
+            color: var(--teal);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .msg {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            max-width: 90%;
+        }
+
+        .msg.user {
+            flex-direction: row-reverse;
+            margin-left: auto;
+        }
+
+        .msg-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+            background: var(--glass);
+            border: 1px solid var(--border);
+        }
+
+        .msg.bot .msg-avatar {
+            background: linear-gradient(135deg, var(--teal-dim), var(--teal));
+        }
+
+        .msg-bubble {
+            padding: 10px 13px;
+            border-radius: 16px;
+            font-size: 12.5px;
+            line-height: 1.55;
+            word-break: break-word;
+        }
+
+        .msg.bot .msg-bubble {
+            background: var(--navy-light);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .msg.user .msg-bubble {
+            background: linear-gradient(135deg, var(--teal-dim), var(--teal));
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg-time {
+            font-size: 9px;
+            color: var(--text-dim);
+            margin-top: 3px;
+            padding: 0 4px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 6px 0;
+        }
+
+        .typing-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--teal);
+            animation: typing 1.2s ease-in-out infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.4
+            }
+
+            30% {
+                transform: translateY(-6px);
+                opacity: 1
+            }
+        }
+
+        .chatbot-input-area {
+            border-top: 1px solid var(--border);
+            padding: 12px 14px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-shrink: 0;
+            background: var(--navy-mid);
+        }
+
+        .chatbot-input {
+            flex: 1;
+            background: var(--navy);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            padding: 10px 14px;
+            resize: none;
+            outline: none;
+            max-height: 100px;
+            line-height: 1.4;
+            transition: border-color 0.2s;
+        }
+
+        .chatbot-input:focus {
+            border-color: var(--teal-dim);
+        }
+
+        .chatbot-input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .chatbot-send {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #000;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s;
+            box-shadow: 0 2px 12px rgba(0, 180, 166, 0.4);
+        }
+
+        .chatbot-send:hover {
+            transform: scale(1.08);
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: var(--navy-mid) !important;
+            border: 1px solid var(--teal-dim) !important;
+            color: var(--text-primary) !important;
+            border-radius: 10px !important;
+        }
+
+        .leaflet-popup-tip {
+            background: var(--navy-mid) !important;
+        }
+
+        .leaflet-popup-content {
+            margin: 12px 14px !important;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        .popup-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--teal-bright);
+            margin-bottom: 8px;
+        }
+
+        .popup-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+        }
+
+        .popup-key {
+            color: var(--text-secondary);
+        }
+
+        .popup-val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+        }
+
+        .popup-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .popup-ask-btn {
+            margin-top: 10px;
+            width: 100%;
+            background: linear-gradient(135deg, var(--teal-dim), var(--teal));
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px;
+            cursor: pointer;
+        }
+
+        .popup-ask-btn:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="gov-bar">
+        <span>🇮🇳</span>
+        <div class="gov-bar-text"><strong>Government of India</strong> &nbsp;|&nbsp; Ministry of Jal Shakti
+            &nbsp;|&nbsp; Central Ground Water Board (CGWB)</div>
+        <div class="gov-links">
+            <a href="#">Skip to Main Content</a>
+            <a href="#">Screen Reader Access</a>
+            <a href="#">A-</a><a href="#">A</a><a href="#">A+</a>
+            <a href="#">हिन्दी</a>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-left" style="display: flex; align-items: center; gap: 20px; flex-shrink: 0;">
+            <div class="logo-block" style="display: flex; align-items: center; gap: 14px;">
+                <div class="logo-icon"><i data-lucide="droplets" style="width:32px;height:32px;color:#ffffff"></i></div>
+                <div class="logo-text" style="white-space: nowrap;">
+                    <h1 style="margin: 0; font-family: 'Rajdhani', sans-serif; font-size: 22px; color: var(--teal-bright);">IN-GRES</h1>
+                    <p style="margin: 0; font-size: 10px; color: var(--text-secondary);">India Groundwater Resource Estimation System</p>
+                </div>
+            </div>
+            
+            <div style="width: 1px; height: 32px; background: var(--border); margin: 0 4px;"></div>
+
+            <div style="display:flex; gap:12px; align-items:center;">
+                <span class="filter-label" style="font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Year</span>
+                <select class="filter-select" id="yearSelect">
+                    <option value="2024-2025">2024-2025</option>
+                    <option value="2023-2024">2023-2024</option>
+                    <option value="2022-2023">2022-2023</option>
+                    <option value="2021-2022">2021-2022</option>
+                    <option value="2020-2021">2020-2021</option>
+                </select>
+                <span class="filter-label" style="font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Period</span>
+                <select class="filter-select" id="periodSelect">
+                    <option value="Annual">Annual</option>
+                    <option value="Monsoon">Monsoon</option>
+                    <option value="Pre-Monsoon">Pre-Monsoon</option>
+                    <option value="Post-Monsoon">Post-Monsoon</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="header-center" style="flex: 1; display: flex; justify-content: center;">
+            <nav style="display:flex; gap: 16px;">
+                <a href="index.html" class="active">GIS Map</a>
+                <a href="visualizations.html">Visualizations</a>
+                <a href="states.html" target="_blank">States</a>
+            </nav>
+        </div>
+
+        <div class="header-right" style="flex-shrink: 0; display: flex; justify-content: flex-end;">
+            <a href="#" class="ai-badge-nav" onclick="if(window.openChat) window.openChat(); return false;" style="text-decoration:none;font-size:13px;padding:8px 14px;white-space:nowrap;"><i data-lucide="bot" style="width:16px;height:16px;vertical-align:middle;margin-right:4px"></i>AI Assistant</a>
+        </div>
+    </header>
+
+    <div class="main-grid">
+
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="panel-title"><i data-lucide="bar-chart-3" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;color:var(--teal-bright)"></i>National Summary</div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Annual Recharge</div>
+                    <div class="stat-card-badge" style="background:rgba(46,204,113,0.15);color:var(--green-safe)">Safe
+                    </div>
+                </div>
+                <div><span class="stat-card-value" id="statRecharge">447.8</span><span class="stat-card-unit">BCM</span>
+                </div>
+                <div class="stat-card-change change-up" id="rechargeChange">↑ 3.2% from previous year</div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-label"><span>Utilization</span><span id="utilPct">62%</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill" id="utilBar"
+                            style="width:62%;background:linear-gradient(90deg,var(--teal-dim),var(--teal))"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Gross Extraction</div>
+                    <div class="stat-card-badge" style="background:rgba(241,196,15,0.15);color:var(--yellow-semi)">
+                        Monitor</div>
+                </div>
+                <div><span class="stat-card-value" id="statExtraction">278.4</span><span
+                        class="stat-card-unit">BCM</span></div>
+                <div class="stat-card-change change-down">Monitoring extraction pressure</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Net Availability</div>
+                </div>
+                <div><span class="stat-card-value" id="statNet">169.4</span><span class="stat-card-unit">BCM</span>
+                </div>
+                <div class="stat-card-change change-up">↑ Positive balance maintained</div>
+            </div>
+
+            <div class="panel-title" style="margin-top:4px"><i data-lucide="map-pin" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;color:var(--teal-bright)"></i>State-wise Status</div>
+            <div class="state-list" id="stateList"></div>
+        </div>
+
+        <!-- MAP -->
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="map-overlay-title">
+                <h2>India — Groundwater Assessment Map</h2>
+                <p id="mapYearLabel">Annual Recharge | 2024-2025 | Country View</p>
+            </div>
+            <div class="map-data-badge">
+                <div class="map-data-badge-title">Selected Region</div>
+                <div class="map-data-badge-val" id="selectedVal">447.8</div>
+                <div class="map-data-badge-sub" id="selectedLabel">BCM — National Total</div>
+            </div>
+            <div class="map-legend">
+                <div class="legend-title">Category</div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#2ecc71"></div>Safe
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#e67e22"></div>Semi-Critical
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#e63946"></div>Over-Exploited
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+
+            <div class="panel-title"><i data-lucide="trending-up" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;color:var(--teal-bright)"></i>Historical Trend (Recharge BCM)</div>
+            <div style="background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:12px;">
+                <div class="chart-mini">
+                    <div class="chart-bar" style="height:58%;background:var(--teal-dim)" title="2021-22: 428 BCM"></div>
+                    <div class="chart-bar" style="height:67%;background:var(--teal-dim)" title="2022-23: 436 BCM"></div>
+                    <div class="chart-bar" style="height:72%;background:var(--teal)" title="2023-24: 433 BCM"></div>
+                    <div class="chart-bar" style="height:82%;background:var(--teal-bright)" title="2024-25: 448 BCM">
+                    </div>
+                </div>
+                <div class="chart-labels">
+                    <div class="chart-label">21-22</div>
+                    <div class="chart-label">22-23</div>
+                    <div class="chart-label">23-24</div>
+                    <div class="chart-label">24-25</div>
+                </div>
+            </div>
+
+            <div class="panel-title"><i data-lucide="info" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;color:var(--teal-bright)"></i>Assessment Details</div>
+            <div style="background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:12px;">
+                <div class="info-row"><span class="info-key">Assessment Units</span><span class="info-val">6,965</span>
+                </div>
+                <div class="info-row"><span class="info-key">Safe Units</span><span class="info-val"
+                        style="color:var(--green-safe)" id="unitsSafe">4,796</span></div>
+                <div class="info-row"><span class="info-key">Semi-Critical</span><span class="info-val"
+                        style="color:var(--yellow-semi)" id="unitsSemi">687</span></div>
+                <div class="info-row"><span class="info-key">Critical</span><span class="info-val" style="color:#e67e22"
+                        id="unitsCritical">312</span></div>
+                <div class="info-row"><span class="info-key">Over-Exploited</span><span class="info-val"
+                        style="color:var(--red-alert)" id="unitsOver">1,099</span></div>
+            </div>
+
+            <div class="panel-title"><i data-lucide="alert-triangle" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;color:var(--yellow-semi)"></i>Alerts</div>
+            <div class="alert-item"><strong>Punjab, Haryana, Rajasthan</strong><br />Over-exploitation persisting —
+                extraction exceeds recharge.</div>
+            <div class="alert-item warn" style="margin-top:6px"><strong>Tamil Nadu,
+                    Karnataka</strong><br />Semi-critical trend — monitor irrigation demand.</div>
+
+            <div class="panel-title"><i data-lucide="zap" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;color:var(--teal-bright)"></i>Quick Actions</div>
+            <button onclick="openChat()"
+                style="width:100%;background:linear-gradient(135deg,var(--teal-dim),var(--teal));border:none;border-radius:10px;padding:12px;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">
+                <i data-lucide="bot" style="width:16px;height:16px;vertical-align:middle;margin-right:4px"></i> Open AI Chatbot Assistant
+            </button>
+        </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <div class="chatbot-bubble" id="chatBubble">Ask me about groundwater data! <i data-lucide="droplets" style="width:16px;height:16px;vertical-align:middle"></i></div>
+    <button class="chatbot-trigger" id="chatTrigger" onclick="openChat()"><i data-lucide="bot" style="width:24px;height:24px"></i></button>
+
+    <div class="chatbot-panel" id="chatPanel">
+        <div class="chatbot-header">
+            <div class="chatbot-avatar"><i data-lucide="bot" style="width:24px;height:24px;color:#ffffff"></i></div>
+            <div class="chatbot-header-info">
+                <h3>INGRES AI Assistant</h3>
+                <div class="chatbot-status">
+                    <div class="status-dot"></div>
+                    <span style="font-size:10px;color:var(--green-safe)">Online</span>
+                </div>
+            </div>
+            <button class="chatbot-close" onclick="closeChat()"><i data-lucide="x" style="width:20px;height:20px"></i></button>
+        </div>
+
+        <div class="chatbot-quick-topics">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div class="quick-topics-label" style="margin-bottom:0">Quick topics</div>
+                <select id="langSelect"
+                    style="background:#0a1628;border:1px solid #1e3a6e;color:#8da4cc;font-size:11px;padding:3px 8px;border-radius:8px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="hi">🇮🇳 हिन्दी</option>
+                    <option value="mr"> मराठी</option>
+                    <option value="bn"> বাংলা</option>
+                    <option value="ta"> தமிழ்</option>
+                    <option value="te"> తెలుగు</option>
+                    <option value="gu"> ગુજરાતી</option>
+                    <option value="kn"> ಕನ್ನಡ</option>
+                </select>
+            </div>
+            <div class="quick-chips" id="quickChipsContainer"></div>
+        </div>
+
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="msg bot">
+                <div class="msg-avatar"><i data-lucide="bot" style="width:20px;height:20px;color:var(--teal-bright)"></i></div>
+                <div>
+                    <div class="msg-bubble">Namaste! 🙏 I'm your <strong>INGRES AI Assistant</strong>.<br /><br />I can
+                        help you with:<br />• State-wise groundwater data<br />• Recharge &amp; extraction
+                        statistics<br />• Historical assessment trends<br />• Policy insights &amp;
+                        recommendations<br /><br />What would you like to know?</div>
+                    <div class="msg-time">Just now</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chatbot-input-area">
+            <textarea class="chatbot-input" id="chatInput" placeholder="Ask about groundwater data..." rows="1"
+                onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="chatbot-send" onclick="sendMessage()"><i data-lucide="send" style="width:18px;height:18px"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // ══ MAP ══
+        const map = L.map('map', { center: [22.5, 82.0], zoom: 5, zoomControl: true, attributionControl: false });
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19 }).addTo(map);
+
+        let markers = [];
+        let currentYear = "2024-2025";
+        let currentPeriod = "Annual";
+
+        function updateMap(year, period) {
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+            const statesBase = STATES_BY_YEAR[year] || STATES_BY_YEAR["2024-2025"];
+            statesBase.forEach(function (baseS) {
+                const s = transformPeriodData(baseS, period, false);
+                const color = getColor(s.category);
+                const catLabel = s.category.replace(/-/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
+                const circle = L.circleMarker([s.lat, s.lng], {
+                    radius: 14, fillColor: color, color: '#fff', weight: 1.5, opacity: 0.9, fillOpacity: 0.75
+                }).addTo(map);
+                circle.bindPopup(
+                    '<div class="popup-title">' + s.name + '</div>' +
+                    '<div class="popup-row"><span class="popup-key">Year</span><span class="popup-val">' + year + '</span></div>' +
+                    '<div class="popup-row"><span class="popup-key">Recharge</span><span class="popup-val">' + s.recharge + ' BCM</span></div>' +
+                    '<div class="popup-row"><span class="popup-key">Extraction</span><span class="popup-val">' + s.extraction + ' BCM</span></div>' +
+                    '<div class="popup-row"><span class="popup-key">Stage</span><span class="popup-val">' + s.stage + '%</span></div>' +
+                    '<div><span class="popup-badge" style="background:' + color + '22;color:' + color + ';border:1px solid ' + color + '55">' + catLabel + '</span></div>' +
+                    '<button class="popup-ask-btn" onclick="askAboutState(\'' + s.name + '\')">🤖 Ask AI about ' + s.name + '</button>'
+                );
+                circle.on('click', function () {
+                    document.getElementById('selectedVal').textContent = s.recharge;
+                    document.getElementById('selectedLabel').textContent = 'BCM Recharge — ' + s.name;
+                });
+                markers.push(circle);
+            });
+        }
+
+        function updateNationalPanel(year, period) {
+            const baseN = NATIONAL_BY_YEAR[year] || NATIONAL_BY_YEAR["2024-2025"];
+            const n = transformPeriodData(baseN, period, true);
+            document.getElementById('statRecharge').textContent = n.recharge;
+            document.getElementById('statExtraction').textContent = n.extraction;
+            document.getElementById('statNet').textContent = n.net;
+            document.getElementById('unitsSafe').textContent = n.safe.toLocaleString();
+            document.getElementById('unitsSemi').textContent = n.semi.toLocaleString();
+            document.getElementById('unitsCritical').textContent = n.critical.toLocaleString();
+            document.getElementById('unitsOver').textContent = n.over.toLocaleString();
+            const pct = Math.round((n.extraction / n.recharge) * 100);
+            document.getElementById('utilPct').textContent = pct + '%';
+            document.getElementById('utilBar').style.width = pct + '%';
+            document.getElementById('selectedVal').textContent = n.recharge;
+            document.getElementById('selectedLabel').textContent = 'BCM — National Total (' + year + ') [' + period + ']';
+            document.getElementById('mapYearLabel').textContent = period + ' Recharge | ' + year + ' | Country View';
+        }
+
+        function updateStateList(year, period) {
+            const statesBase = STATES_BY_YEAR[year] || STATES_BY_YEAR["2024-2025"];
+            const list = document.getElementById('stateList');
+            list.innerHTML = '';
+            
+            // Map and sort based on potentially adjusted values
+            const mappedStates = statesBase.map(s => transformPeriodData(s, period, false));
+            mappedStates.slice(0, 10).forEach(function (s) {
+                const color = getColor(s.category);
+                const el = document.createElement('div');
+                el.className = 'state-item';
+                el.innerHTML =
+                    '<div class="state-dot" style="background:' + color + '"></div>' +
+                    '<div class="state-name">' + s.name + '</div>' +
+                    '<div class="state-val">' + s.recharge + ' BCM</div>';
+                el.onclick = function () { askAboutState(s.name); openChat(); };
+                list.appendChild(el);
+            });
+        }
+
+        function updateAll(year, period) {
+            currentYear = year;
+            currentPeriod = period;
+            updateMap(year, period);
+            updateNationalPanel(year, period);
+            updateStateList(year, period);
+        }
+
+        document.getElementById('yearSelect').addEventListener('change', function () {
+            updateAll(this.value, currentPeriod);
+        });
+
+        document.getElementById('periodSelect').addEventListener('change', function () {
+            updateAll(currentYear, this.value);
+        });
+
+        // ══ CHATBOT ══
+        const BACKEND_URL = 'http://localhost:8080/api/chat';
+
+        function openChat() {
+            document.getElementById('chatPanel').classList.add('open');
+            document.getElementById('chatTrigger').style.display = 'none';
+            document.getElementById('chatBubble').style.display = 'none';
+        }
+
+        function closeChat() {
+            document.getElementById('chatPanel').classList.remove('open');
+            document.getElementById('chatTrigger').style.display = 'flex';
+        }
+
+        function askAboutState(stateName) {
+            openChat();
+            document.getElementById('chatInput').value = 'Tell me about groundwater data for ' + stateName + ' during the ' + currentPeriod + ' period in ' + currentYear;
+            sendMessage();
+        }
+
+        function askQuick(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+        }
+
+        function addMessage(role, text) {
+            const container = document.getElementById('chatMessages');
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const div = document.createElement('div');
+            div.className = 'msg ' + role;
+            if (role === 'bot') {
+                div.innerHTML = '<div class="msg-avatar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal-bright)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></div><div><div class="msg-bubble">' + text.replace(/\n/g, '<br/>') + '</div><div class="msg-time">' + now + '</div></div>';
+            } else {
+                div.innerHTML = '<div><div class="msg-bubble">' + text + '</div><div class="msg-time" style="text-align:right">' + now + '</div></div><div class="msg-avatar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>';
+            }
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addTyping() {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'msg bot'; div.id = 'typing';
+            div.innerHTML = '<div class="msg-avatar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal-bright)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></div><div class="msg-bubble" style="padding:12px 16px"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>';
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTyping() {
+            const t = document.getElementById('typing');
+            if (t) t.remove();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = ''; input.style.height = 'auto';
+            addMessage('user', text);
+            addTyping();
+            try {
+                const res = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, year: currentYear, period: currentPeriod, language: document.getElementById('langSelect').value })
+                });
+                const data = await res.json();
+                removeTyping();
+                addMessage('bot', data.reply || 'Sorry, could not get a response.');
+            } catch (err) {
+                removeTyping();
+                addMessage('bot', '⚠️ Could not connect to server. Make sure Java backend is running on port 8080.');
+            }
+        }
+
+        // ══ MULTILINGUAL ══
+        const translations = {
+            en: { placeholder: "Ask about groundwater data, states, trends...", chips: ["What is IN-GRES?", "Over-exploited states", "Annual recharge", "Categories", "Punjab data", "Recharge methods"] },
+            hi: { placeholder: "भूजल डेटा, राज्यों के बारे में पूछें...", chips: ["IN-GRES क्या है?", "अत्यधिक दोहन वाले राज्य", "वार्षिक पुनर्भरण", "श्रेणियाँ", "पंजाब डेटा", "पुनर्भरण विधियाँ"] },
+            mr: { placeholder: "भूजल डेटा, राज्यांबद्दल विचारा...", chips: ["IN-GRES म्हणजे काय?", "अतिशोषित राज्ये", "वार्षिक पुनर्भरण", "श्रेणी", "पंजाब डेटा", "पुनर्भरण पद्धती"] },
+            bn: { placeholder: "ভূগর্ভস্থ জল সম্পর্কে জিজ্ঞাসা করুন...", chips: ["IN-GRES কী?", "অতিরিক্ত ব্যবহৃত রাজ্য", "বার্ষিক পুনর্ভরণ", "বিভাগ", "পাঞ্জাব ডেটা", "পুনর্ভরণ পদ্ধতি"] },
+            ta: { placeholder: "நிலத்தடி நீர் தரவு பற்றி கேளுங்கள்...", chips: ["IN-GRES என்றால் என்ன?", "அதிக பயன்பாட்டு மாநிலங்கள்", "வருடாந்திர நிரப்பு", "வகைகள்", "பஞ்சாப் தரவு", "நிரப்பு முறைகள்"] },
+            te: { placeholder: "భూగర్భ జల డేటా గురించి అడగండి...", chips: ["IN-GRES అంటే ఏమిటి?", "అధిక వినియోగ రాష్ట్రాలు", "వార్షిక రీఛార్జ్", "వర్గాలు", "పంజాబ్ డేటా", "రీఛార్జ్ పద్ధతులు"] },
+            gu: { placeholder: "ભૂગર્ભ જળ ડેટા વિશે પૂછો...", chips: ["IN-GRES શું છે?", "વધુ પડતા ઉપયોગ રાજ્યો", "વાર્ષિક રિચાર્જ", "શ્રેણીઓ", "પંજાબ ડેટા", "રિચાર્જ પદ્ધતિઓ"] },
+            kn: { placeholder: "ಅಂತರ್ಜಲ ಡೇಟಾ ಬಗ್ಗೆ ಕೇಳಿ...", chips: ["IN-GRES ಎಂದರೇನು?", "ಅತಿಯಾಗಿ ಬಳಸಿದ ರಾಜ್ಯಗಳು", "ವಾರ್ಷಿಕ ಮರುಪೂರಣ", "ವರ್ಗಗಳು", "ಪಂಜಾಬ್ ಡೇಟಾ", "ಮರುಪೂರಣ ವಿಧಾನಗಳು"] }
+        };
+
+        function applyLanguage(lang) {
+            const t = translations[lang] || translations.en;
+            document.getElementById('chatInput').placeholder = t.placeholder;
+            const container = document.getElementById('quickChipsContainer');
+            container.innerHTML = '';
+            t.chips.forEach(function (chip) {
+                const el = document.createElement('div');
+                el.className = 'quick-chip';
+                el.textContent = chip;
+                el.onclick = function () { askQuick(chip); };
+                container.appendChild(el);
+            });
+        }
+
+        document.getElementById('langSelect').addEventListener('change', function () {
+            applyLanguage(this.value);
+        });
+
+        // ══ INITIALIZE ══
+        updateAll("2024-2025");
+        applyLanguage('en');
+        lucide.createIcons();
+
+        setTimeout(function () {
+            const b = document.getElementById('chatBubble');
+            if (b) { b.style.opacity = '0'; setTimeout(function () { b.style.display = 'none'; }, 500); }
+        }, 5000);
+    </script>
+</body>
+
+</html>

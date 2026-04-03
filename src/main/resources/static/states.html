@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>States Data | IN-GRES</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="data.js"></script>
+    <style>
+        :root {
+            --navy: #0a1628;
+            --navy-mid: #0f2040;
+            --teal: #00b4a6;
+            --teal-bright: #00d4c4;
+            --teal-dim: #007a70;
+            --text-primary: #e8f0fe;
+            --text-secondary: #8da4cc;
+            --text-dim: #4a6490;
+            --border: #1e3a6e;
+            --card-bg: rgba(15, 32, 64, 0.85);
+            --red-alert: #e63946;
+            --amber-dim: #b37519;
+            --yellow-semi: #f1c40f;
+            --green-safe: #2ecc71;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--navy);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at top right, var(--navy-mid) 0%, var(--navy) 60%);
+            min-height: 100vh;
+        }
+
+        .gov-bar {
+            background: #1a1a2e; border-bottom: 1px solid #2a2a4a; padding: 6px 20px;
+            display: flex; align-items: center; gap: 12px; font-size: 11px; color: #aaa;
+        }
+        .gov-bar-text strong { color: #fff; font-size: 12px; }
+
+        header {
+            background: linear-gradient(135deg, #051020, var(--navy-mid), #0a2040);
+            border-bottom: 2px solid var(--teal-dim); padding: 0 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 72px; position: sticky; top: 0; z-index: 1000;
+        }
+        .header-left, .header-center, .header-right { display: flex; flex: 1; align-items: center; }
+        .header-center { justify-content: center; }
+        .header-right { justify-content: flex-end; }
+        .logo-block { display: flex; align-items: center; gap: 14px; }
+        .logo-icon {
+            width: 48px; height: 48px; background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        }
+        .logo-text h1 { font-family: 'Rajdhani', sans-serif; font-size: 22px; color: var(--teal-bright); }
+        .logo-text p { font-size: 10px; color: var(--text-secondary); }
+
+        nav { display: flex; gap: 4px; }
+        nav a {
+            color: var(--text-secondary); text-decoration: none; font-size: 13px; font-weight: 500;
+            padding: 8px 14px; border-radius: 6px; transition: all 0.2s;
+        }
+        nav a:hover { background: rgba(0, 180, 166, 0.08); color: var(--teal); }
+        nav a.active { background: rgba(0, 180, 166, 0.15); color: var(--teal-bright); }
+
+        /* Filter layout */
+        .filter-bar {
+            background: var(--navy-mid); border-bottom: 1px solid var(--border); padding: 15px 24px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .filter-select {
+            background: var(--navy); border: 1px solid var(--border); color: var(--text-primary);
+            padding: 8px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .container h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: rgba(0, 180, 166, 0.1);
+            color: var(--teal-bright);
+            font-weight: 600;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="gov-bar">
+        <span>🇮🇳</span>
+        <div class="gov-bar-text"><strong>Government of India</strong> &nbsp;|&nbsp; Ministry of Jal Shakti &nbsp;|&nbsp; Central Ground Water Board</div>
+    </div>
+
+    <header>
+        <div class="header-left" style="display: flex; align-items: center; gap: 20px; flex-shrink: 0;">
+            <div class="logo-block" style="display: flex; align-items: center; gap: 14px;">
+                <div class="logo-icon"><i data-lucide="droplets" style="width:32px;height:32px;color:#ffffff"></i></div>
+                <div class="logo-text" style="white-space: nowrap;">
+                    <h1 style="margin: 0; font-family: 'Rajdhani', sans-serif; font-size: 22px; color: var(--teal-bright);">IN-GRES</h1>
+                    <p style="margin: 0; font-size: 10px; color: var(--text-secondary);">India Groundwater Resource Estimation System</p>
+                </div>
+            </div>
+            
+            <div style="width: 1px; height: 32px; background: var(--border); margin: 0 4px;"></div>
+
+            <div style="display:flex; gap:12px; align-items:center;">
+                <span class="filter-label" style="font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Year</span>
+                <select class="filter-select" id="yearFilter">
+                    <option value="2024-2025">2024-2025</option>
+                    <option value="2023-2024">2023-2024</option>
+                    <option value="2022-2023">2022-2023</option>
+                    <option value="2021-2022">2021-2022</option>
+                    <option value="2020-2021">2020-2021</option>
+                </select>
+                <span class="filter-label" style="font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Period</span>
+                <select class="filter-select" id="periodFilter">
+                    <option value="Annual">Annual</option>
+                    <option value="Monsoon">Monsoon</option>
+                    <option value="Pre-Monsoon">Pre-Monsoon</option>
+                    <option value="Post-Monsoon">Post-Monsoon</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="header-center" style="flex: 1; display: flex; justify-content: center;">
+            <nav style="display:flex; gap: 16px;">
+                <a href="index.html">GIS Map</a>
+                <a href="visualizations.html">Visualizations</a>
+                <a href="states.html" class="active">States</a>
+            </nav>
+        </div>
+
+        <div class="header-right" style="flex-shrink: 0; display: flex; justify-content: flex-end;">
+            <a href="#" class="ai-badge-nav" onclick="if(window.openChat) window.openChat(); return false;" style="text-decoration:none;font-size:13px;padding:8px 14px;white-space:nowrap;background:linear-gradient(135deg, var(--teal), var(--teal-bright));color:#000;font-weight:700;border-radius:20px;box-shadow:0 0 16px rgba(0, 180, 166, 0.4);"><i data-lucide="bot" style="width:16px;height:16px;vertical-align:middle;margin-right:4px"></i>AI Assistant</a>
+        </div>
+    </header>
+
+
+
+    <div class="container">
+        <h2>State-wise Groundwater Assessment Matrix</h2>
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>State</th>
+                    <th>Year</th>
+                    <th>Recharge (BCM)</th>
+                    <th>Extraction (BCM)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Javascript will populate rows here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function renderTable() {
+            const period = document.getElementById('periodFilter').value;
+            const year = document.getElementById('yearFilter').value;
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = ''; // clear
+
+            const states = STATES_BY_YEAR[year] || [];
+            let aggregatedData = [];
+
+            states.forEach(stateBase => {
+                const mapped = transformPeriodData(stateBase, period, false);
+                aggregatedData.push({
+                    stateName: mapped.name,
+                    year: year,
+                    recharge: mapped.recharge,
+                    extraction: mapped.extraction,
+                    category: mapped.category
+                });
+            });
+
+            // Iterate and build HTML rows
+            aggregatedData.forEach(item => {
+                const tr = document.createElement('tr');
+                
+                let colorClass = '#2ecc71';
+                let bgClass = 'rgba(46, 204, 113, 0.15)';
+                let categoryLabel = 'Safe';
+
+                if (item.category === 'semi-critical') {
+                    colorClass = '#f1c40f'; bgClass = 'rgba(241, 196, 15, 0.15)'; categoryLabel = 'Semi-Critical';
+                } else if (item.category === 'critical') {
+                    colorClass = '#e67e22'; bgClass = 'rgba(230, 126, 34, 0.15)'; categoryLabel = 'Critical';
+                } else if (item.category === 'over-exploited') {
+                    colorClass = '#e63946'; bgClass = 'rgba(230, 57, 70, 0.15)'; categoryLabel = 'Over-Exploited';
+                }
+
+                tr.innerHTML = `
+                    <td style="font-weight:500;">${item.stateName}</td>
+                    <td style="color:var(--text-secondary);">${item.year}</td>
+                    <td style="color:var(--text-primary); font-family:'IBM Plex Mono', monospace;">${item.recharge}</td>
+                    <td style="color:var(--text-primary); font-family:'IBM Plex Mono', monospace;">${item.extraction}</td>
+                    <td>
+                        <span class="status-badge" style="color:${colorClass}; background:${bgClass}; border: 1px solid ${colorClass}4D;">
+                            ${categoryLabel}
+                        </span>
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('yearFilter').addEventListener('change', renderTable);
+        document.getElementById('periodFilter').addEventListener('change', renderTable);
+        // Initial render
+        renderTable();
+    </script>
+</body>
+</html>
