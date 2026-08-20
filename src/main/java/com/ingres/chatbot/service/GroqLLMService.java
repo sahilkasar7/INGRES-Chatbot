@@ -17,7 +17,7 @@ public class GroqLLMService {
     private String apiKey;
 
     private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-    private static final String MODEL = "llama-3.3-70b-versatile";
+    private static final String MODEL = "openai/gpt-oss-120b"; // Updated from deprecated llama-3.3-70b-versatile
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
@@ -136,11 +136,22 @@ public class GroqLLMService {
             if (response.statusCode() == 200) {
                 return extractReply(response.body());
             } else {
-                return "I am having trouble connecting right now. Please try again shortly.";
+                // Extract a readable error message from the Groq response
+                String errorDetail = extractErrorMessage(response.body());
+                int statusCode = response.statusCode();
+                if (statusCode == 401) {
+                    return "API authentication failed (401). The Groq API key may be invalid or expired. Please update GROQ_API_KEY.";
+                } else if (statusCode == 429) {
+                    return "I'm receiving too many requests right now. Please wait a moment and try again.";
+                } else if (statusCode == 400) {
+                    return "Request error (400): " + errorDetail;
+                } else {
+                    return "Groq API error (" + statusCode + "): " + errorDetail;
+                }
             }
 
         } catch (Exception e) {
-            return "Connection error: " + e.getMessage();
+            return "Connection error: " + e.getClass().getSimpleName() + " - " + e.getMessage();
         }
     }
 
@@ -162,5 +173,18 @@ public class GroqLLMService {
         } catch (Exception e) {
             return "Error reading AI response.";
         }
+    }
+
+    private String extractErrorMessage(String json) {
+        try {
+            JsonNode root = objectMapper.readTree(json);
+            // Groq error format: { "error": { "message": "...", "type": "..." } }
+            JsonNode error = root.path("error").path("message");
+            if (!error.isMissingNode()) {
+                return error.asText();
+            }
+        } catch (Exception ignored) {}
+        // Return raw body truncated if JSON parsing fails
+        return json != null && json.length() > 200 ? json.substring(0, 200) : json;
     }
 }
